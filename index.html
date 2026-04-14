@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявка в модерацию</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        body { font-family: 'Inter', system-ui, sans-serif; }
+        .site-bg { background: linear-gradient(135deg, #0f0a2e 0%, #2a1b4f 100%); }
+        .navbar-bg { background: #1f143f; }
+        .modal { animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes modalPop { 0% { transform: scale(0.95) translateY(20px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+        .accent-violet { color: #c084fc; }
+        .input-focus:focus { box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.4); border-color: #7c3aed; }
+        .btn-primary { background: linear-gradient(90deg, #7c3aed, #a855f7); transition: all 0.3s ease; }
+        .btn-primary:hover { background: linear-gradient(90deg, #6d28d9, #9333ea); transform: translateY(-1px); box-shadow: 0 10px 20px rgba(124, 58, 237, 0.4); }
+    </style>
+</head>
+<body class="site-bg text-white min-h-screen flex flex-col">
+    <nav class="navbar-bg border-b border-[#4f46e5]/30 px-8 py-4 flex items-center justify-between sticky top-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-gradient-to-br from-[#7c3aed] to-[#a855f7] rounded-2xl flex items-center justify-center text-2xl shadow-inner">🛡️</div>
+            <div>
+                <h1 class="text-2xl font-semibold tracking-tight">Заявка в модерацию</h1>
+                <p class="text-xs text-[#c4b5fd]">Стань частью команды</p>
+            </div>
+        </div>
+        
+        <div id="user-section" class="hidden items-center gap-4">
+            <div class="flex items-center gap-3">
+                <img id="user-avatar" src="{{AVATAR_URL}}" alt="Аватар" class="w-9 h-9 rounded-2xl ring-2 ring-[#7c3aed]">
+                <div>
+                    <p id="user-name" class="font-medium">{{DISPLAY_NAME}}</p>
+                    <p id="user-id-small" class="text-xs text-[#c4b5fd]">ID: {{DISCORD_ID}}</p>
+                </div>
+            </div>
+            <a href="/logout" class="px-5 py-2 text-sm font-medium bg-[#2a1f4f] hover:bg-[#4f46e5] hover:text-white rounded-2xl transition-all">Выйти</a>
+        </div>
+        
+        <div id="login-section">
+            <a href="/login" class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-[#7c3aed] to-[#a855f7] hover:from-[#6d28d9] hover:to-[#9333ea] rounded-2xl font-semibold transition-all active:scale-95 shadow-lg">
+                <span class="text-xl">🔑</span> Войти через Discord
+            </a>
+        </div>
+    </nav>
+
+    <div class="flex-1 flex items-center justify-center p-6">
+        <div class="max-w-2xl w-full">
+            <div class="text-center mb-12">
+                <div class="inline-flex items-center gap-2 bg-[#7c3aed]/10 text-[#c084fc] text-sm font-medium px-6 py-2 rounded-3xl mb-6">
+                    <div class="w-2 h-2 bg-[#c084fc] rounded-full animate-pulse"></div>
+                    ЗАЯВКА В МОДЕРАЦИЮ
+                </div>
+                <h1 class="text-5xl font-bold tracking-tighter mb-4 bg-gradient-to-r from-[#c084fc] to-[#7c3aed] bg-clip-text text-transparent">Хотите стать модератором?</h1>
+                <p class="text-[#d1c4ff] text-xl max-w-md mx-auto">Заполните анкету — мы внимательно её рассмотрим</p>
+            </div>
+
+            <div id="logged-in-content" class="hidden text-center">
+                <button onclick="showModal()" class="w-full max-w-md mx-auto flex items-center justify-center gap-3 btn-primary text-white font-semibold text-2xl py-7 px-12 rounded-3xl shadow-2xl">
+                    <span class="text-4xl">🛡️</span> Подать заявку в модерацию
+                </button>
+                <p class="text-[#c4b5fd] text-sm mt-6">Вы авторизованы как <span id="user-name-hero" class="font-medium text-white">{{DISPLAY_NAME}}</span></p>
+            </div>
+
+            <div id="not-logged-content" class="text-center">
+                <div class="bg-[#2a1f4f] rounded-3xl p-8 max-w-md mx-auto border border-[#7c3aed]/20">
+                    <p class="text-[#d1c4ff] mb-6 text-lg">Для подачи заявки необходимо войти через Discord</p>
+                    <a href="/login" class="inline-flex items-center justify-center gap-3 btn-primary text-white font-semibold text-2xl py-7 px-12 rounded-3xl shadow-2xl">
+                        <span class="text-4xl">🔑</span> Войти через Discord
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО -->
+    <dialog id="applicationModal" class="modal bg-[#2a1f4f] border border-[#7c3aed]/30 rounded-3xl shadow-2xl w-full max-w-lg mx-4 p-8 text-white">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-3xl font-semibold accent-violet">Заявка в модерацию</h2>
+            <button onclick="closeModal()" class="text-4xl leading-none text-[#c4b5fd] hover:text-[#e0d4ff]">×</button>
+        </div>
+
+        <form id="applicationForm" class="space-y-6">
+            <input type="hidden" id="discord_id" name="discord_id" value="{{DISCORD_ID}}">
+            <input type="hidden" id="discord_username" name="discord_username" value="{{DISPLAY_NAME}}">
+
+            <div>
+                <label class="block text-[#d1c4ff] text-sm font-medium mb-2">Ваш Discord</label>
+                <div id="discord-preview" class="bg-[#1f143f] rounded-2xl p-4 flex items-center gap-4">{{DISCORD_PREVIEW}}</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label for="age" class="block text-[#d1c4ff] text-sm font-medium mb-2">Возраст</label>
+                    <input type="number" id="age" name="age" min="14" max="99" class="input-focus w-full bg-[#1f143f] border border-transparent focus:border-[#7c3aed] rounded-2xl px-5 py-4 text-lg" required>
+                </div>
+                <div>
+                    <label for="timezone" class="block text-[#d1c4ff] text-sm font-medium mb-2">Часовой пояс</label>
+                    <input type="text" id="timezone" name="timezone" placeholder="UTC+3 / МСК" class="input-focus w-full bg-[#1f143f] border border-transparent focus:border-[#7c3aed] rounded-2xl px-5 py-4 text-lg" required>
+                </div>
+            </div>
+
+            <div>
+                <label for="time_on_server" class="block text-[#d1c4ff] text-sm font-medium mb-2">Сколько времени вы уже на сервере?</label>
+                <input type="text" id="time_on_server" name="time_on_server" placeholder="2 месяца / 1 год" class="input-focus w-full bg-[#1f143f] border border-transparent focus:border-[#7c3aed] rounded-2xl px-5 py-4 text-lg" required>
+            </div>
+
+            <div>
+                <label for="experience" class="block text-[#d1c4ff] text-sm font-medium mb-2">Есть ли у вас опыт модерации?</label>
+                <textarea id="experience" name="experience" rows="2" placeholder="Да/Нет + где и сколько времени" class="input-focus w-full bg-[#1f143f] border border-transparent focus:border-[#7c3aed] rounded-3xl px-5 py-4 text-lg resize-y" required></textarea>
+            </div>
+
+            <div>
+                <label for="why_moderator" class="block text-[#d1c4ff] text-sm font-medium mb-2">Почему вы хотите стать модератором?</label>
+                <textarea id="why_moderator" name="why_moderator" rows="4" placeholder="Расскажите подробно..." class="input-focus w-full bg-[#1f143f] border border-transparent focus:border-[#7c3aed] rounded-3xl px-5 py-4 text-lg resize-y" required></textarea>
+            </div>
+
+            <div>
+                <label for="availability" class="block text-[#d1c4ff] text-sm font-medium mb-2">Сколько времени в день/неделю вы сможете уделять модерации?</label>
+                <input type="text" id="availability" name="availability" placeholder="3–4 часа в день / 20 часов в неделю" class="input-focus w-full bg-[#1f143f] border border-transparent focus:border-[#7c3aed] rounded-2xl px-5 py-4 text-lg" required>
+            </div>
+
+            <div>
+                <label for="additional" class="block text-[#d1c4ff] text-sm font-medium mb-2">Дополнительная информация</label>
+                <textarea id="additional" name="additional" rows="3" placeholder="Всё, что считаете важным" class="input-focus w-full bg-[#1f143f] border border-transparent focus:border-[#7c3aed] rounded-3xl px-5 py-4 text-lg resize-y"></textarea>
+            </div>
+
+            <button type="submit" class="w-full btn-primary py-6 rounded-3xl text-2xl font-semibold shadow-2xl">🛡️ Отправить заявку в модерацию</button>
+        </form>
+    </dialog>
+
+    <script>
+        const modal = document.getElementById('applicationModal')
+        const form = document.getElementById('applicationForm')
+
+        function showModal() { modal.showModal() }
+        function closeModal() { modal.close() }
+        modal.addEventListener('click', e => { if (e.target === modal) closeModal() })
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault()
+            const btn = form.querySelector('button[type="submit"]')
+            const original = btn.innerHTML
+            btn.disabled = true
+            btn.innerHTML = `Отправляем <span class="animate-pulse">...</span>`
+
+            const data = Object.fromEntries(new FormData(form))
+
+            try {
+                const res = await fetch('/submit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+                if (res.ok) {
+                    alert('✅ Заявка в модерацию отправлена! Мы рассмотрим её в ближайшее время.')
+                    closeModal()
+                    form.reset()
+                } else {
+                    alert('❌ Ошибка: ' + (await res.text()))
+                }
+            } catch (err) { alert('❌ Не удалось отправить заявку') }
+
+            btn.disabled = false
+            btn.innerHTML = original
+        })
+    </script>
+</body>
+</html>
